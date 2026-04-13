@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAT Motors — Car Detail</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="logo-icon">🐀</div><span class="red">RAT</span><span>Motors</span></div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="inventory.html" class="active">Inventory</a>
+    <a href="compare.html">Compare</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <a href="inventory.html" class="nav-cta">Browse Cars</a>
+  <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a><a href="inventory.html">Inventory</a><a href="compare.html">Compare</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+</div>
+
+<section class="section-pad" style="padding-top:110px;" id="detail-section">
+  <a href="inventory.html" class="detail-back">← Back to Inventory</a>
+  <div id="detail-content" class="detail-layout"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand"><div class="logo" style="margin-bottom:14px;font-size:1.8rem;"><div class="logo-icon">🐀</div><span class="red">RAT</span><span>Motors</span></div><p>Pune's most trusted premium car dealership since 2010.</p></div>
+    <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="inventory.html">Inventory</a></li></ul></div>
+    <div class="footer-col"><h4>Contact</h4><ul><li><a href="#">+91 98765 43210</a></li><li><a href="#">hello@ratmotors.in</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 RAT Motors. All rights reserved.</p></div>
+</footer>
+
+<script src="cars.js"></script>
+<script src="main.js"></script>
+<script>
+  // Get car ID from URL
+  const params = new URLSearchParams(window.location.search);
+  const id = parseInt(params.get('id'));
+  const car = CARS.find(c => c.id === id);
+
+  if(car) {
+    document.title = `RAT Motors — ${car.make} ${car.model}`;
+    document.getElementById('detail-content').innerHTML = `
+      <div class="detail-gallery">
+        <img src="${car.imgs[0]}" alt="${car.model}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;margin-bottom:12px;" id="main-detail-img">
+        <div class="thumb-row">
+          ${car.imgs.map((img,i) => `<img src="${img}" class="thumb ${i===0?'active':''}" onclick="swapImg('${img}',this)" alt="View ${i+1}">`).join('')}
+        </div>
+      </div>
+      <div class="detail-info">
+        <div style="font-size:.7rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--accent);">${car.make} · ${car.condition}</div>
+        <h1>${car.model}</h1>
+        <div class="detail-price">₹${(car.price/100000).toFixed(1)} Lakhs</div>
+        <div style="font-size:.85rem;color:var(--muted);margin-top:6px;">EMI from ₹${Math.round(car.price*0.02/1000)}k/month · ${car.color}</div>
+        <div class="detail-specs-grid">
+          <div class="spec-item"><div class="s-label">Year</div><div class="s-val">${car.year}</div></div>
+          <div class="spec-item"><div class="s-label">Fuel</div><div class="s-val">${car.fuel}</div></div>
+          <div class="spec-item"><div class="s-label">Transmission</div><div class="s-val">${car.transmission}</div></div>
+          <div class="spec-item"><div class="s-label">Mileage</div><div class="s-val">${car.mileage === 0 ? 'Brand New' : car.mileage.toLocaleString()+' km'}</div></div>
+          <div class="spec-item"><div class="s-label">Engine</div><div class="s-val">${car.engine}</div></div>
+          <div class="spec-item"><div class="s-label">Power</div><div class="s-val">${car.power}</div></div>
+          <div class="spec-item"><div class="s-label">Seats</div><div class="s-val">${car.seats} Seats</div></div>
+          <div class="spec-item"><div class="s-label">Color</div><div class="s-val">${car.color}</div></div>
+        </div>
+        <div class="detail-features">
+          <h3>Key Features</h3>
+          <ul class="feature-list">${car.features.map(f => `<li>${f}</li>`).join('')}</ul>
+        </div>
+        <div class="detail-actions">
+          <a href="contact.html" class="btn-primary">📞 Book a Test Drive</a>
+          <a href="contact.html" class="btn-outline">💬 Make an Enquiry</a>
+        </div>
+        <div class="contact-card">
+          <h3>CONTACT DEALER</h3>
+          <div class="contact-row"><span>📍</span><span>42 Motor Avenue, Baner, Pune</span></div>
+          <div class="contact-row"><span>📞</span><span>+91 98765 43210</span></div>
+          <div class="contact-row"><span>🕐</span><span>Open Mon–Sat, 9AM–7PM</span></div>
+        </div>
+      </div>`;
+  } else {
+    document.getElementById('detail-content').innerHTML = '<p style="color:var(--muted);">Car not found. <a href="inventory.html" style="color:var(--accent)">← Back to Inventory</a></p>';
+  }
+
+  function swapImg(src, el) {
+    document.getElementById('main-detail-img').src = src;
+    document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>

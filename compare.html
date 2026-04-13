@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAT Motors — Compare Cars</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="logo-icon">🐀</div><span class="red">RAT</span><span>Motors</span></div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="inventory.html">Inventory</a>
+    <a href="compare.html" class="active">Compare</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <a href="inventory.html" class="nav-cta">Browse Cars</a>
+  <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a><a href="inventory.html">Inventory</a><a href="compare.html">Compare</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+</div>
+<div class="ticker"><div class="ticker-track"><span>Compare any two cars side by side</span><span>Find your perfect match</span><span>Green = Better Value</span><span>Compare any two cars side by side</span><span>Find your perfect match</span><span>Green = Better Value</span></div></div>
+
+<div class="page-header">
+  <div class="section-label">Side by Side</div>
+  <h1 class="section-title">COMPARE VEHICLES</h1>
+  <p class="section-sub">Pick two cars to compare specs instantly — green highlights the winner</p>
+</div>
+
+<div class="section-pad">
+  <div class="compare-selectors">
+    <div class="compare-sel-box">
+      <label class="compare-lbl">Car 1</label>
+      <select id="cmp-a" onchange="updateCompare()">
+        <option value="">— Select a Car —</option>
+      </select>
+      <div id="cmp-a-img" class="compare-car-img"></div>
+    </div>
+    <div class="vs-badge">VS</div>
+    <div class="compare-sel-box">
+      <label class="compare-lbl">Car 2</label>
+      <select id="cmp-b" onchange="updateCompare()">
+        <option value="">— Select a Car —</option>
+      </select>
+      <div id="cmp-b-img" class="compare-car-img"></div>
+    </div>
+  </div>
+
+  <div id="compare-table" style="display:none; margin-top:40px;">
+    <div class="compare-table-wrap">
+      <div class="compare-header-row">
+        <div class="compare-spec-label">Spec</div>
+        <div class="compare-car-name" id="tbl-name-a">Car 1</div>
+        <div class="compare-car-name" id="tbl-name-b">Car 2</div>
+      </div>
+      <div id="compare-rows"></div>
+    </div>
+    <div style="text-align:center;margin-top:30px;">
+      <a href="inventory.html" class="btn-primary" style="display:inline-block;">View Full Inventory →</a>
+    </div>
+  </div>
+
+  <div id="compare-prompt" style="text-align:center;padding:80px 20px;color:var(--muted);">
+    <div style="font-family:'Bebas Neue';font-size:4rem;color:var(--border);margin-bottom:12px;">SELECT 2 CARS</div>
+    <p>Choose a car in each dropdown above to start comparing</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand"><div class="logo" style="margin-bottom:14px;font-size:1.8rem;"><div class="logo-icon">🐀</div><span class="red">RAT</span><span>Motors</span></div><p>Pune's most trusted premium car dealership since 2010.</p></div>
+    <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="inventory.html">Inventory</a></li><li><a href="about.html">About Us</a></li></ul></div>
+    <div class="footer-col"><h4>Contact</h4><ul><li><a href="#">+91 98765 43210</a></li><li><a href="#">hello@ratmotors.in</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 RAT Motors. All rights reserved.</p></div>
+</footer>
+
+<script src="cars.js"></script>
+<script src="main.js"></script>
+<script>
+  // Populate selects
+  const opts = CARS.map(c => `<option value="${c.id}">${c.year} ${c.make} ${c.model} — ₹${(c.price/100000).toFixed(1)}L</option>`).join('');
+  document.getElementById('cmp-a').innerHTML += opts;
+  document.getElementById('cmp-b').innerHTML += opts;
+
+  function updateCompare() {
+    const a = CARS.find(c => c.id == document.getElementById('cmp-a').value);
+    const b = CARS.find(c => c.id == document.getElementById('cmp-b').value);
+    if(!a || !b) {
+      document.getElementById('compare-table').style.display='none';
+      document.getElementById('compare-prompt').style.display='block';
+      return;
+    }
+    document.getElementById('compare-table').style.display='block';
+    document.getElementById('compare-prompt').style.display='none';
+    document.getElementById('cmp-a-img').innerHTML = `<img src="${a.img}" alt="${a.model}">`;
+    document.getElementById('cmp-b-img').innerHTML = `<img src="${b.img}" alt="${b.model}">`;
+    document.getElementById('tbl-name-a').textContent = `${a.make} ${a.model}`;
+    document.getElementById('tbl-name-b').textContent = `${b.make} ${b.model}`;
+
+    const fields = [
+      { label:'Price',        aVal:`₹${(a.price/100000).toFixed(1)}L`, bVal:`₹${(b.price/100000).toFixed(1)}L`, aWin:a.price<b.price, bWin:b.price<a.price },
+      { label:'Year',         aVal:a.year,          bVal:b.year,          aWin:a.year>b.year,  bWin:b.year>a.year },
+      { label:'Fuel',         aVal:a.fuel,          bVal:b.fuel,          aWin:false, bWin:false },
+      { label:'Transmission', aVal:a.transmission,  bVal:b.transmission,  aWin:false, bWin:false },
+      { label:'Engine',       aVal:a.engine,        bVal:b.engine,        aWin:false, bWin:false },
+      { label:'Power',        aVal:a.power,         bVal:b.power,         aWin:false, bWin:false },
+      { label:'Mileage',      aVal:a.mileage===0?'New':`${a.mileage.toLocaleString()} km`, bVal:b.mileage===0?'New':`${b.mileage.toLocaleString()} km`, aWin:a.mileage<b.mileage, bWin:b.mileage<a.mileage },
+      { label:'Seats',        aVal:`${a.seats} Seats`, bVal:`${b.seats} Seats`, aWin:a.seats>b.seats, bWin:b.seats>a.seats },
+      { label:'Color',        aVal:a.color, bVal:b.color, aWin:false, bWin:false },
+      { label:'Condition',    aVal:a.condition, bVal:b.condition, aWin:false, bWin:false },
+    ];
+    document.getElementById('compare-rows').innerHTML = fields.map(f => `
+      <div class="compare-row">
+        <div class="compare-spec-label">${f.label}</div>
+        <div class="compare-val ${f.aWin?'win':''}">${f.aVal} ${f.aWin?'✓':''}</div>
+        <div class="compare-val ${f.bWin?'win':''}">${f.bVal} ${f.bWin?'✓':''}</div>
+      </div>`).join('');
+  }
+</script>
+</body>
+</html>
